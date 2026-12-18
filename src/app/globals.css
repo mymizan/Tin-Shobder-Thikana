@@ -1,0 +1,17 @@
+@import "tailwindcss";
+
+html,
+body {
+  height: 100%;
+  margin: 0;
+}
+
+/* MapLibre popup/controls inherit the app font. */
+.maplibregl-map {
+  font-family: inherit;
+}
+
+/* Keep the compact attribution readable above the footer. */
+.maplibregl-ctrl-attrib {
+  font-size: 10px;
+}
