@@ -2,7 +2,7 @@
 
 import { useCallback, useRef, useState } from "react";
 import type { AddressEngine } from "@/modules/address/AddressEngine";
-import { mockAddressEngine } from "@/modules/address/MockAddressEngine";
+import { appAddressEngine } from "@/modules/address/appAddressEngine";
 import type {
   AddressState,
   Coordinates,
@@ -14,7 +14,7 @@ import type {
  * The single canonical selection state. Every selection change re-encodes
  * through the address engine and publishes loading/ready/error for the panel.
  */
-export function useSelectedLocation(engine: AddressEngine = mockAddressEngine) {
+export function useSelectedLocation(engine: AddressEngine = appAddressEngine) {
   const [selected, setSelected] = useState<SelectedLocation | null>(null);
   const [address, setAddress] = useState<AddressState>({ status: "idle" });
   const requestId = useRef(0);

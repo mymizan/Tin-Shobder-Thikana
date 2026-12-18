@@ -8,12 +8,18 @@
     "start": "next start",
     "lint": "next lint",
     "typecheck": "tsc --noEmit",
-    "test": "vitest run"
+    "test": "vitest run",
+    "words:sync": "node scripts/sync-words.mjs",
+    "words:check": "node scripts/sync-words.mjs --check",
+    "predev": "npm run words:sync",
+    "pretest": "npm run words:sync",
+    "prebuild": "npm run words:sync"
   },
   "dependencies": {
     "@googlemaps/js-api-loader": "^2.1.3",
     "maplibre-gl": "^5.7.2",
     "next": "^15.3.4",
+    "proj4": "^2.23.0",
     "react": "^19.1.0",
     "react-dom": "^19.1.0"
   },
@@ -21,6 +27,7 @@
     "@tailwindcss/postcss": "^4.1.10",
     "@types/google.maps": "^3.67.1",
     "@types/node": "^22.15.0",
+    "@types/proj4": "^2.5.6",
     "@types/react": "^19.1.0",
     "@types/react-dom": "^19.1.0",
     "tailwindcss": "^4.1.10",

@@ -1,0 +1,22 @@
+{
+  "compilerOptions": {
+    "target": "es2022",
+    "module": "commonjs",
+    "moduleResolution": "node",
+    "strict": true,
+    "skipLibCheck": true,
+    "esModuleInterop": true,
+    "baseUrl": "..",
+    "paths": { "@/*": ["src/*"] },
+    "rootDir": "../src",
+    "outDir": "/tmp/words-sync-build"
+  },
+  "include": [
+    "../src/modules/address/AddressEngine.ts",
+    "../src/modules/address/BengaliAddressEngine.ts",
+    "../src/modules/address/bangladeshGrid.ts",
+    "../src/modules/address/dictionaryLoader.ts",
+    "../src/modules/address/gridConfig.ts",
+    "../src/types/location.ts"
+  ]
+}

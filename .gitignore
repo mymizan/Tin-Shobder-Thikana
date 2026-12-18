@@ -1,5 +1,6 @@
 node_modules/
 .next/
+.words-sync-build/
 tsconfig.tsbuildinfo
 out/
 dist/
