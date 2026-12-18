@@ -17,6 +17,9 @@ import type {
 export function useSelectedLocation(engine: AddressEngine = appAddressEngine) {
   const [selected, setSelected] = useState<SelectedLocation | null>(null);
   const [address, setAddress] = useState<AddressState>({ status: "idle" });
+  // Key ("lat,lng") of the selection the current address was encoded for.
+  // Lets callers publish the words only when they match the live selection.
+  const [addressFor, setAddressFor] = useState<string | null>(null);
   const requestId = useRef(0);
   // Mirror of the selection for retry, so it never runs inside a state updater.
   const selectedRef = useRef<SelectedLocation | null>(null);
@@ -27,10 +30,13 @@ export function useSelectedLocation(engine: AddressEngine = appAddressEngine) {
       selectedRef.current = next;
       setSelected(next);
       const id = ++requestId.current;
+      const key = `${coordinates.lat},${coordinates.lng}`;
+      setAddressFor(null);
       setAddress({ status: "loading" });
       engine.encode(coordinates).then(
         (result) => {
           if (id !== requestId.current) return; // stale response
+          setAddressFor(key);
           setAddress({ status: "ready", result });
         },
         (err: unknown) => {
@@ -50,5 +56,5 @@ export function useSelectedLocation(engine: AddressEngine = appAddressEngine) {
     if (current) select(current.coordinates, current.source);
   }, [select]);
 
-  return { selected, address, select, retry };
+  return { selected, address, addressFor, select, retry };
 }

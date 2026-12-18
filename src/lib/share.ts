@@ -3,15 +3,14 @@ export type ShareOutcome =
   | { ok: false; message: string };
 
 /**
- * Share the selected address: Web Share API first, clipboard fallback.
+ * Shares exactly one thing: the short word link, nothing else.
+ * Web Share API first (URL only — no title, no extra text), clipboard fallback.
  * Never report success before the browser API resolves.
  */
-export async function shareAddress(text: string, url?: string): Promise<ShareOutcome> {
-  const payload = { title: "তিন শব্দের ঠিকানা", text, ...(url ? { url } : {}) };
-
+export async function shareUrl(url: string): Promise<ShareOutcome> {
   if (typeof navigator !== "undefined" && "share" in navigator) {
     try {
-      await navigator.share(payload);
+      await navigator.share({ url });
       return { ok: true, method: "web-share" };
     } catch (err) {
       // User dismissing the sheet is not an error worth a clipboard fallback.
@@ -23,7 +22,7 @@ export async function shareAddress(text: string, url?: string): Promise<ShareOut
   }
 
   try {
-    await navigator.clipboard.writeText(url ? `${text}\n${url}` : text);
+    await navigator.clipboard.writeText(url);
     return { ok: true, method: "clipboard" };
   } catch {
     return { ok: false, message: "Sharing is not available in this browser" };
