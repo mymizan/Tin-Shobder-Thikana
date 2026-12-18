@@ -7,6 +7,7 @@ import { AppFooter } from "@/components/AppFooter";
 import { LocationStatus } from "@/components/LocationStatus";
 import { MapCanvas } from "@/components/MapCanvas";
 import { SearchBox } from "@/components/SearchBox";
+import { useGeoSelection } from "@/hooks/useGeoSelection";
 import { useGeolocation } from "@/hooks/useGeolocation";
 import { useSelectedLocation } from "@/hooks/useSelectedLocation";
 import { createMapAdapter } from "@/modules/map/createMapAdapter";
@@ -36,7 +37,7 @@ export default function HomePage() {
   const pendingCenter = useRef<{ coordinates: Coordinates; zoom?: number } | null>(null);
   // Which selection source the next geolocation result belongs to.
   const pendingGeoSource = useRef<SelectionSource>("geolocation");
-  const lastHandledGeo = useRef<string | null>(null);
+  const geoSelection = useGeoSelection();
   const reverseId = useRef(0);
   const feedbackTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
@@ -68,20 +69,40 @@ export default function HomePage() {
       pendingCenter.current = { coordinates: sharedCoords.current, zoom: mapConfig.selectedZoom };
     } else {
       pendingGeoSource.current = "geolocation";
+      geoSelection.arm();
       geo.request();
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  // Consume each fresh geolocation fix once.
+  // Consume each requested geolocation fix. Repeat fixes usually carry the
+  // same cached coordinates, but an explicitly armed request (page load,
+  // "Locate me") must still take effect so the button never looks dead.
   useEffect(() => {
     if (geo.status !== "success" || !geo.coordinates) return;
     const key = `${geo.coordinates.lat},${geo.coordinates.lng}`;
-    if (lastHandledGeo.current === key) return;
-    lastHandledGeo.current = key;
+    if (!geoSelection.take(key)) return;
     select(geo.coordinates, pendingGeoSource.current);
     moveCamera(geo.coordinates, mapConfig.selectedZoom);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [geo.status, geo.coordinates, select, moveCamera]);
+
+  // A failed explicit "Locate me" press gets visible feedback instead of silence.
+  useEffect(() => {
+    if (!geoSelection.isArmed()) return;
+    if (
+      geo.status === "denied" ||
+      geo.status === "timeout" ||
+      geo.status === "unavailable" ||
+      geo.status === "unsupported"
+    ) {
+      geoSelection.take(`failed-${geo.status}`);
+      if (pendingGeoSource.current === "locate-button") {
+        flashFeedback(geo.message ?? "Could not get your location.");
+      }
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [geo.status, geo.message, flashFeedback]);
 
   // Flush any camera move that arrived before the map was ready.
   useEffect(() => {
@@ -135,7 +156,9 @@ export default function HomePage() {
 
   const handleLocate = useCallback(() => {
     pendingGeoSource.current = "locate-button";
+    geoSelection.arm();
     geo.request();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [geo]);
 
   const handleShare = useCallback(async () => {
@@ -201,7 +224,7 @@ export default function HomePage() {
         type="button"
         onClick={handleLocate}
         aria-label="Center on my current location"
-        className="absolute bottom-10 right-3 z-10 rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm font-medium text-slate-700 shadow-lg hover:bg-slate-50 focus-visible:outline-2 focus-visible:outline-emerald-600"
+        className="absolute bottom-16 right-5 z-10 rounded-lg border border-emerald-800 bg-emerald-700 px-3 py-2 text-sm font-semibold text-white shadow-xl hover:bg-emerald-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-700"
       >
         ◎ Locate me
       </button>
