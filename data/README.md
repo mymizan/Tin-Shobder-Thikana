@@ -20,3 +20,33 @@ Just edit the file and run anything: `npm run dev`, `npm test`, and
 
 Nothing ships silently: an invalid list breaks the build/test with a clear
 message instead of producing wrong addresses.
+
+## Checking for duplicates
+
+`npm run dev` stops at the first duplicate, which is slow when a list has
+several. List them all first:
+
+```bash
+npm run words:dupes
+# or: node scripts/find-duplicates.mjs [path-to-wordlist]
+```
+
+It uses the same NFC normalization as the validator, so Unicode
+look-alikes (for example precomposed vs. decomposed forms) are reported as
+duplicates. Exit code is `0` when clean, `1` when duplicates are found.
+
+## Removing duplicates
+
+Back up the list if the exact wording/order matters, then run:
+
+```bash
+npm run words:dedupe
+# preview only: node scripts/dedupe-words.mjs --check
+```
+
+This keeps the first occurrence of each word, drops later duplicates and
+blank lines, and rewrites the wordlist in first-seen order. Because word
+position is the word's index, deduping shifts indexes and changes the
+dictionary version — previously issued addresses can decode differently
+afterwards. Run `npm run words:check` after deduping to confirm the result
+still validates and covers the grid.

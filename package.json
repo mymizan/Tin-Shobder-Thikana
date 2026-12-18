@@ -11,6 +11,8 @@
     "test": "vitest run",
     "words:sync": "node scripts/sync-words.mjs",
     "words:check": "node scripts/sync-words.mjs --check",
+    "words:dupes": "node scripts/find-duplicates.mjs",
+    "words:dedupe": "node scripts/dedupe-words.mjs",
     "predev": "npm run words:sync",
     "pretest": "npm run words:sync",
     "prebuild": "npm run words:sync"
